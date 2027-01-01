@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+/* Nama dan nilai token mengikuti variabel di Figma. */
+@theme {
+  --color-hijau-tua: #173b33;
+  --color-hijau-sedang: #2f5249;
+  --color-mint: #bceecf;
+  --color-mint-lembut: #e4f7ec;
+  --color-lime: #cfea9a;
+  --color-latar: #faf9f7;
+  --color-kartu: #ffffff;
+  --color-redup: #eeeeec;
+  --color-teks: #1a1c1b;
+  --color-teks-sekunder: #414846;
+  --color-teks-nonaktif: #717976;
+  --color-garis: #dde2df;
+  --color-garis-input: #717976;
+  --color-error: #ba1a1a;
+  --color-error-lembut: #ffdad6;
+
+  --font-isi: var(--font-inter), sans-serif;
+  --font-judul: var(--font-jakarta), sans-serif;
+
+  --shadow-kartu: 0 8px 24px rgb(47 82 73 / 0.08);
+  --shadow-kartu-naik: 0 16px 36px rgb(47 82 73 / 0.16);
+
+  --ease-halus: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--color-latar);
+    color: var(--color-teks);
+    font-family: var(--font-isi);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-judul);
+    color: var(--color-hijau-tua);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-hijau-sedang);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility wadah {
+  width: 100%;
+  max-width: 77rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@utility judul-bagian {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+
+  @media (width >= 64rem) {
+    font-size: 2.5rem;
+  }
+}
+
+/* Animasi. Semuanya dimatikan kalau pengguna memilih "kurangi gerakan". */
+@layer components {
+  .kartu-angkat {
+    transition:
+      translate 0.3s var(--ease-halus),
+      box-shadow 0.3s var(--ease-halus);
+
+    @media (hover: hover) {
+      &:hover {
+        translate: 0 -6px;
+        box-shadow: var(--shadow-kartu-naik);
+      }
+    }
+  }
+
+  .garis-menu {
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0
+      2px no-repeat;
+    transition: background-size 0.3s var(--ease-halus);
+
+    &:hover,
+    &:focus-visible {
+      background-size: 100% 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Saat halaman dibuka. Judul, teks, dan foto tidak dipudarkan supaya langsung terbaca. */
+    .masuk {
+      animation: muncul-naik 0.7s var(--ease-halus) backwards;
+    }
+
+    .masuk-geser {
+      animation: geser-naik 0.7s var(--ease-halus) backwards;
+    }
+
+    .masuk-gambar {
+      animation: gambar-mengecil 1s var(--ease-halus) backwards;
+    }
+
+    .masuk-lingkaran {
+      animation: lingkaran-membesar 1.1s var(--ease-halus) backwards;
+    }
+
+    .menu-turun {
+      animation: menu-turun 0.25s var(--ease-halus);
+    }
+
+    /* Saat di-scroll. Atributnya diatur oleh AnimasiScroll.tsx. */
+    @media screen {
+      .muncul[data-muncul="tunggu"]:not(:focus-within) {
+        opacity: 0;
+      }
+    }
+
+    .muncul[data-muncul="mulai"] {
+      animation: muncul-naik 0.7s var(--ease-halus) backwards;
+    }
+
+    /* Kartu yang sebaris muncul bergantian. */
+    @media (width >= 64rem) {
+      li.muncul[data-muncul]:nth-child(3n + 2) {
+        animation-delay: 120ms;
+      }
+
+      li.muncul[data-muncul]:nth-child(3n) {
+        animation-delay: 240ms;
+      }
+    }
+
+    .faq {
+      interpolate-size: allow-keywords;
+
+      &::details-content {
+        height: 0;
+        overflow: clip;
+        opacity: 0;
+        transition:
+          height 0.3s var(--ease-halus),
+          opacity 0.3s,
+          content-visibility 0.3s allow-discrete;
+      }
+
+      &[open]::details-content {
+        height: auto;
+        opacity: 1;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes muncul-naik {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes geser-naik {
+  from {
+    transform: translateY(20px);
+  }
+}
+
+@keyframes gambar-mengecil {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes lingkaran-membesar {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@keyframes menu-turun {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
